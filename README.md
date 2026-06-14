@@ -1,99 +1,231 @@
-# VectorShift Workflow Builder
+# VectorShift Flow — Visual Workflow Builder with DAG Validation
 
-A modern, high-fidelity visual pipeline builder constructed using React Flow and FastAPI. This project provides a modular workspace for designing, expanding, and validating directed acyclic graph (DAG) pipelines, styled with a premium dark theme.
+A modern visual pipeline builder developed using React Flow and FastAPI. This project provides a scalable node-based workflow editor where users can create, connect, and validate directed graph pipelines through an interactive drag-and-drop interface.
 
 ---
 
-## 1. Project Overview
-This project is a visual workflow builder that allows users to assemble pipelines by dragging nodes from a menu, connecting them on a canvas, and verifying the graph's integrity. It contains:
-* A React-based drag-and-drop workflow canvas.
-* A Python FastAPI validation server checking nodes, edges, and cycle detection.
+# Project Overview
 
-## 2. Features Implemented
-* **Node Abstraction**: Standardized base component structure reducing duplicate code by over 75%.
-* **5 Custom Nodes Added**: Added API Request, Database Query, Condition, JSON Parser, and Prompt Template nodes.
-* **Dynamic Sizing**: Automatically resizes nodes based on text length to prevent overflow.
-* **Dynamic Variable Handles**: Extracts variables enclosed in `{{ variable }}` inside the Text node on the fly to dynamically inject connection handles.
-* **Premium Dark Styling**: Refactored the look-and-feel using slate dark palettes, unified button controls, responsive flex sizing, and customized React Flow UI components.
-* **Verification Dialog**: Replaced browser window alerts with a custom, high-fidelity modal detailing node metrics and cycle detection states.
-* **DAG validation**: Robust DFS-based graph validation for cycle detection in the backend.
+This project is a visual workflow system that enables users to:
 
-## 3. BaseNode Abstraction
-The `BaseNode` component ([baseNode.js](frontend/src/nodes/baseNode.js)) abstracts layout, headers, handles, and basic styles. It accepts inputs and outputs as simple config arrays:
-```javascript
-<BaseNode
-  id={id}
-  label="Custom Node"
-  inputs={[{ id: 'input_name' }]}
-  outputs={[{ id: 'output_name' }]}
->
-  {/* Custom Body Elements */}
-</BaseNode>
+* Build workflows visually using draggable nodes
+* Connect nodes through dynamic handles
+* Configure node behavior interactively
+* Validate pipeline graph integrity using backend cycle detection
+
+The application includes:
+
+* A React + React Flow frontend for workflow construction
+* A FastAPI backend for graph validation and DAG analysis
+* Dynamic node rendering with reusable abstractions
+* Real-time variable parsing and handle generation
+
+---
+
+# Features Implemented
+
+## Reusable Node Abstraction
+
+Created a reusable `BaseNode` component to eliminate duplicated node logic and standardize:
+
+* Layout structure
+* Styling
+* Handle rendering
+* Node headers
+* Input/output configuration
+
+This significantly improves scalability and maintainability when creating future node types.
+
+---
+
+## Additional Custom Nodes
+
+Implemented five additional nodes using the shared abstraction:
+
+* API Request Node
+* Database Query Node
+* Condition Node
+* JSON Parser Node
+* Prompt Template Node
+
+Each node demonstrates the flexibility of the reusable node architecture.
+
+---
+
+## Dynamic Text Node Logic
+
+The Text node supports:
+
+* Automatic node resizing based on content
+* Dynamic variable parsing using regex
+* Real-time handle generation
+
+Variables written using:
+
+```text
+{{variable_name}}
 ```
-CSS variables mapping `--node-accent-color` based on the node's type ensure automatic color-coding of headers, badges, and connectable handles.
 
-## 4. Dynamic Variable Handles
-Inside the Text Node ([textNode.js](frontend/src/nodes/textNode.js)), a regex matches double curly brackets `{{ ... }}`. It maps unique valid JavaScript identifiers to target handles on the left-side of the node, automatically updating state and rendering new connection handles in real time.
+automatically create corresponding input handles on the left side of the node.
 
-## 5. DAG Validation
-The backend parse endpoint (`/pipelines/parse` in [main.py](backend/main.py)) implements a **three-state depth-first search (DFS) coloring algorithm**:
-* **0 (White)**: Unvisited.
-* **1 (Gray)**: Visiting (currently on the recursion stack). Finding a transition to a gray node indicates a back-edge (cycle detected).
-* **2 (Black)**: Fully processed.
-This ensures cycle validation finishes in linear time $\mathcal{O}(V + E)$.
+---
 
-## 6. Tech Stack
-* **Frontend**: React, React Flow, Zustand (state management), Vanilla CSS.
-* **Backend**: Python, FastAPI, Uvicorn, Pydantic.
+## Premium Dark UI
 
-## 7. Setup & Run Instructions
+Designed a modern dark-themed interface with:
 
-### Prerequisites
-* Node.js (v16+)
-* Python 3.8+
+* Responsive workflow canvas
+* Custom node styling
+* Unified design system
+* Improved spacing and typography
+* Custom verification modal
+* Styled React Flow controls
 
-### Backend Setup
+---
+
+## Backend DAG Validation
+
+Implemented backend graph validation using FastAPI.
+
+The `/pipelines/parse` endpoint:
+
+* Calculates node count
+* Calculates edge count
+* Detects graph cycles
+* Verifies whether the pipeline forms a Directed Acyclic Graph (DAG)
+
+---
+
+# DAG Validation Algorithm
+
+The backend uses a DFS-based graph traversal algorithm with 3-state node tracking.
+
+## Node States
+
+* `0` → Unvisited
+* `1` → Visiting
+* `2` → Fully Processed
+
+A transition to a node already marked as `Visiting` indicates a back-edge and therefore a cycle.
+
+This allows cycle detection to execute efficiently in:
+
+```text
+O(V + E)
+```
+
+time complexity.
+
+---
+
+# Tech Stack
+
+## Frontend
+
+* React
+* React Flow
+* Zustand
+* Vanilla CSS
+
+## Backend
+
+* Python
+* FastAPI
+* Uvicorn
+* Pydantic
+
+---
+
+# Setup Instructions
+
+## Backend
+
 ```bash
 cd backend
+
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt  # If requirements.txt is provided, otherwise fastapi uvicorn
-uvicorn main:app --port 8000 --reload
+
+pip install fastapi uvicorn
+
+uvicorn main:app --reload
 ```
 
-### Frontend Setup
+Backend runs on:
+
+```text
+http://localhost:8000
+```
+
+---
+
+## Frontend
+
 ```bash
 cd frontend
+
 npm install
 npm start
 ```
-The app will run locally at `http://localhost:3000`.
 
-## 8. Folder Structure
+Frontend runs on:
+
 ```text
-├── backend/
-│   ├── main.py              # FastAPI application & DAG validation logic
-│   └── venv/                # Virtual environment
-└── frontend/
-    ├── public/              # Static public assets
-    └── src/
-        ├── nodes/           # Reusable nodes built on BaseNode
-        │   ├── baseNode.js
-        │   ├── textNode.js
-        │   └── ... (other nodes)
-        ├── App.js           # Layout wrapper & Navbar shell
-        ├── toolbar.js       # Toolbar node registry
-        ├── ui.js            # React Flow canvas area
-        ├── submit.js        # Submit trigger & verification modal
-        └── index.css        # Unified dark theme design system
+http://localhost:3000
 ```
 
-## 9. Architectural Decisions
-* **Zustand for State**: Extremely lightweight, fast store management for React Flow graph updates.
-* **Vanilla CSS Variables**: Avoided heavy component utility systems (like Tailwind) or build dependencies by declaring semantic CSS color tokens in a single stylesheet.
-* **Dynamic Sizing**: Calculated in vanilla JS inside TextNode to maintain standard text box inputs without relying on external canvas resize observer libraries.
+---
 
-## 10. Future Improvements
-* **Zoom to Node / Auto-Layout**: Integrate ElkJS or Dagre for automatic node layouts.
-* **State Persistence**: Save graphs in local storage or remote database endpoints.
-* **Handle Types Validation**: Enforce typing constraints so database connection handles cannot connect directly to string outputs.
+# Folder Structure
+
+```text
+backend/
+├── main.py
+
+frontend/
+├── src/
+│   ├── nodes/
+│   │   ├── baseNode.js
+│   │   ├── textNode.js
+│   │   ├── apiNode.js
+│   │   ├── databaseNode.js
+│   │   ├── conditionNode.js
+│   │   ├── jsonNode.js
+│   │   └── promptNode.js
+│   │
+│   ├── toolbar.js
+│   ├── ui.js
+│   ├── submit.js
+│   └── index.css
+```
+
+---
+
+# Architectural Decisions
+
+## BaseNode Abstraction
+
+A shared abstraction layer was introduced to minimize duplicated code and improve scalability.
+
+## Zustand State Management
+
+Used Zustand for lightweight and performant workflow state management.
+
+## Dynamic Handle Rendering
+
+Text node handles are generated dynamically using regex parsing and React state updates.
+
+## Vanilla CSS Design System
+
+Used semantic CSS variables instead of heavy UI frameworks to keep the project lightweight and maintainable.
+
+---
+
+# Future Improvements
+
+* Automatic graph layouts using Dagre or ELK.js
+* Workflow persistence using databases
+* Node execution engine
+* Handle type validation
+* Multi-user collaboration
+* Pipeline export/import functionality
